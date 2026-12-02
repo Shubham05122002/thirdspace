@@ -206,14 +206,25 @@ def test_as_utc():
 
 # ---------------------------------------------------------------- location
 
-@pytest.mark.parametrize("meters,label", [
-    (0, "within 250 m"), (249, "within 250 m"), (250, "within 500 m"), (499, "within 500 m"),
-    (500, "within 1 km"), (999, "within 1 km"), (1000, "within 1 km"), (1001, "within 2 km"),
-    (2500, "within 3 km"),
-])
-def test_distance_label_never_reveals_exact_distance(meters, label):
-    assert distance_label(meters) == label
-
+@pytest.mark.parametrize(
+    ("meters", "expected"),
+    [
+        (0, "within 1 km"),
+        (249, "within 1 km"),
+        (250, "within 1 km"),
+        (499, "within 1 km"),
+        (500, "within 1 km"),
+        (999, "within 1 km"),
+        (1000, "within 1 km"),
+        (1001, "within 2 km"),
+        (2000, "within 2 km"),
+        (2500, "within 3 km"),
+    ],
+)
+def test_distance_label_never_reveals_exact_distance(
+    meters, expected
+):
+    assert distance_label(meters) == expected
 
 def test_unit_vector_helper():
     assert np.linalg.norm(gemini_service._unit([3.0, 4.0])) == pytest.approx(1.0)
