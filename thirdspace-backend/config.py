@@ -43,7 +43,11 @@ def allowed_origins() -> list[str]:
         if is_production():
             raise _missing("ALLOWED_ORIGINS")
         raw = "http://localhost:5173"
-    origins = [o.strip() for o in raw.split(",") if o.strip()]
+    origins = [
+        o.strip().rstrip("/")
+        for o in raw.split(",")
+        if o.strip()
+    ]
     if is_production():
         for origin in origins:
             parsed = urlparse(origin)
