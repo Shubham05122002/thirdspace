@@ -1,8 +1,7 @@
-import os
 import json
 import logging
 
-import config  # noqa: F401  (loads .env)
+import config  
 import numpy as np
 import google.generativeai as genai
 from pymongo import UpdateOne
@@ -12,7 +11,7 @@ from services.tags_service import normalize_tag, normalize_tags
 
 log = logging.getLogger(__name__)
 
-genai.configure(api_key=os.getenv("GEMINI_API_KEY"))
+genai.configure(api_key=config.gemini_api_key())
 model = genai.GenerativeModel("gemini-3.5-flash-lite")
 
 EMBEDDING_MODEL = "models/gemini-embedding-001"

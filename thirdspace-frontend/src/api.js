@@ -1,6 +1,15 @@
 import { auth } from './firebase';
 
-export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+function resolveApiUrl() {
+  const url = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
+  if (import.meta.env.PROD) {
+    if (!url) throw new Error('VITE_API_URL is not set. Set it before building for production.');
+    if (!url.startsWith('https://')) throw new Error('VITE_API_URL must be an https:// address in production.');
+  }
+  return url || 'http://localhost:8000';
+}
+
+export const API_URL = resolveApiUrl();
 
 // Sends the Firebase ID token with every request. getIdToken() refreshes it
 // automatically when it is close to expiring, so long sessions keep working.

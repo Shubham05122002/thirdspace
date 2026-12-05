@@ -73,9 +73,9 @@ def test_development_boots_without_optional_config():
     "missing",
     [
         "MONGO_URI",
-        pytest.param("FIREBASE_PROJECT_ID", marks=pending("item 5: no silent default project id")),
-        pytest.param("ALLOWED_ORIGINS", marks=pending("item 5: no silent localhost origin in production")),
-        pytest.param("GEMINI_API_KEY", marks=pending("item 5: fail fast without a Gemini key")),
+        "FIREBASE_PROJECT_ID",
+        "ALLOWED_ORIGINS",
+        "GEMINI_API_KEY",
     ],
 )
 def test_production_refuses_to_start_when_a_variable_is_missing(missing):
@@ -88,12 +88,9 @@ def test_production_refuses_to_start_when_a_variable_is_missing(missing):
 @pytest.mark.parametrize(
     "origins",
     [
-        pytest.param("*", marks=pending("item 7: no wildcard CORS in production")),
-        pytest.param("http://localhost:5173", marks=pending("item 7: no localhost CORS in production")),
-        pytest.param(
-            "https://app.example.com,http://localhost:5173",
-            marks=pending("item 7: no localhost CORS in production"),
-        ),
+        "*",
+        "http://localhost:5173",
+        "https://app.example.com,http://localhost:5173",
     ],
 )
 def test_production_rejects_unsafe_cors_origins(origins):
@@ -184,14 +181,12 @@ def test_origin_match_is_exact_not_a_prefix(reload_main):
 
 # --------------------------------------------------------------------------- health check
 
-@pending("item 9: add a GET /health route")
 def test_health_endpoint_needs_no_login(client):
     response = client.get("/health")
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
 
 
-@pending("item 9: add a GET /health route")
 def test_health_endpoint_does_not_leak_configuration(client):
     response = client.get("/health")
     assert response.status_code == 200
@@ -200,7 +195,6 @@ def test_health_endpoint_does_not_leak_configuration(client):
         assert secret_word not in body
 
 
-@pending("item 9: add a GET /health route")
 def test_health_endpoint_is_reachable_from_a_monitoring_service(client):
     """Uptime monitors send no Origin header and no token."""
     response = client.get("/health", headers={})

@@ -1,4 +1,3 @@
-import os
 from contextlib import asynccontextmanager
 
 import config  # noqa: F401  (loads .env)
@@ -37,11 +36,7 @@ from routes import (
 )
 from services.chat_service import PENDING_TTL_SECONDS
 
-ALLOWED_ORIGINS = [
-    o.strip()
-    for o in os.getenv("ALLOWED_ORIGINS", "http://localhost:5173").split(",")
-    if o.strip()
-]
+ALLOWED_ORIGINS = config.allowed_origins()
 
 
 @asynccontextmanager
@@ -102,6 +97,10 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(lifespan=lifespan)
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
 
 app.add_middleware(
     CORSMiddleware,

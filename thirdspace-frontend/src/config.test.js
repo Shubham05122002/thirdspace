@@ -49,19 +49,19 @@ describe('API_URL', () => {
   });
 
   // item 5
-  it.fails('refuses to build a production app without VITE_API_URL', async () => {
+  it('refuses to build a production app without VITE_API_URL', async () => {
     setEnv({ production: true, apiUrl: '' });
     await expect(loadApi()).rejects.toThrow(/VITE_API_URL/);
   });
 
   // item 5: a plain http backend is blocked by the browser when the site is https
-  it.fails('refuses a non-https API url in production', async () => {
+  it('refuses a non-https API url in production', async () => {
     setEnv({ production: true, apiUrl: 'http://api.example.com' });
     await expect(loadApi()).rejects.toThrow(/https/i);
   });
 
   // smaller item: apiFetch builds `${API_URL}${path}`, so a trailing slash gives "//posts"
-  it.fails('removes a trailing slash from VITE_API_URL', async () => {
+  it('removes a trailing slash from VITE_API_URL', async () => {
     setEnv({ production: true, apiUrl: 'https://api.example.com/' });
     const { API_URL } = await loadApi();
     expect(API_URL).toBe('https://api.example.com');
@@ -104,7 +104,7 @@ describe('firebase setup', () => {
   });
 
   // item 5
-  it.fails('refuses to build a production app with a missing firebase variable', async () => {
+  it('refuses to build a production app with a missing firebase variable', async () => {
     setEnv({
       production: true,
       apiUrl: 'https://api.example.com',

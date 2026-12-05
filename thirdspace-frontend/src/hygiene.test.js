@@ -66,7 +66,7 @@ describe('environment variables', () => {
   };
 
   // item 5: VITE_API_URL is used in api.js but missing from .env.example
-  it.fails('documents every VITE_ variable the app reads in .env.example', () => {
+  it('documents every VITE_ variable the app reads in .env.example', () => {
     const undocumented = [...usedInSource()].filter((name) => !documented.has(name));
     expect(undocumented).toEqual([]);
   });
