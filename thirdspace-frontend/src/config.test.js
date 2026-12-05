@@ -96,7 +96,7 @@ describe('firebase setup', () => {
   });
 
   // item 2
-  it.fails('does not print the firebase config to the console', async () => {
+  it('does not print the firebase config to the console', async () => {
     setEnv({ production: true, apiUrl: 'https://api.example.com' });
     const log = vi.spyOn(console, 'log').mockImplementation(() => {});
     await loadFirebase();

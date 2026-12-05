@@ -3,6 +3,7 @@ from db import (
     follows_collection,
     hides_collection,
     pending_messages_collection,
+    notifications_collection,
     plans_collection,
     posts_collection,
     users_collection,
@@ -22,6 +23,7 @@ def delete_account_data(user_id: str) -> None:
     )
     chat_links_collection.delete_many({"$or": [{"senderId": user_id}, {"recipientId": user_id}]})
     hides_collection.delete_many({"$or": [{"userId": user_id}, {"targetId": user_id}]})
+    notifications_collection.delete_many({"$or": [{"userId": user_id}, {"actorId": user_id}]})
     remove_user_everywhere(user_id)  # group memberships, invitations, pending group messages
 
     # The profile goes last, so a failure part-way can simply be retried

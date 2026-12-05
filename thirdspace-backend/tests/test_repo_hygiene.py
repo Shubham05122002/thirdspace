@@ -96,12 +96,10 @@ def test_every_third_party_import_has_a_known_package():
     assert not unmapped, f"add these imports to IMPORT_TO_DIST: {sorted(unmapped)}"
 
 
-@pending("item 3: add thirdspace-backend/requirements.txt")
 def test_runtime_requirements_file_exists():
     assert (BACKEND / "requirements.txt").is_file()
 
 
-@pending("item 3: list every imported library in requirements.txt")
 def test_every_imported_library_is_in_requirements():
     reqs = _runtime_requirements()
     missing = sorted(
@@ -111,18 +109,15 @@ def test_every_imported_library_is_in_requirements():
     assert not missing, f"missing from requirements.txt: {missing}"
 
 
-@pending("item 3: add uvicorn (the server that actually runs the app)")
 def test_server_is_in_requirements():
     assert "uvicorn" in _runtime_requirements()
 
 
-@pending("item 3: pin exact versions with ==")
 def test_requirements_are_pinned():
     unpinned = [line for line in _runtime_requirements().values() if "==" not in line]
     assert not unpinned, f"pin these with ==: {unpinned}"
 
 
-@pending("item 3: keep test tools out of runtime requirements")
 def test_dev_tools_are_not_in_runtime_requirements():
     leaked = sorted(DEV_ONLY & set(_runtime_requirements()))
     assert not leaked, f"move to requirements-dev.txt: {leaked}"
@@ -179,20 +174,17 @@ def test_env_example_has_no_real_looking_secrets():
     assert not re.search(r"mongodb(\+srv)?://[^\s:@/<]+:[^\s@<]{3,}@", text)
 
 
-@pending("smaller item: delete or fix test_mongo.py (reads MONGODB_URI, the app uses MONGO_URI)")
 def test_only_one_mongo_variable_name_is_used():
+    files = _app_sources() + [BACKEND / ".env.example"]
     offenders = [
         str(p.relative_to(BACKEND))
-        for p in BACKEND.rglob("*.py")
-        if "venv" not in p.parts and p != Path(__file__).resolve()
-        and "MONGODB_URI" in p.read_text(encoding="utf-8", errors="ignore")
+        for p in files
+        if "MONGODB_URI" in p.read_text(encoding="utf-8", errors="ignore")
     ]
     assert not offenders, f"still using MONGODB_URI: {offenders}"
 
-
 # --------------------------------------------------------------------------- hardcoded ids
 
-@pending("item 5: remove the hardcoded Firebase project id fallback")
 def test_no_hardcoded_firebase_project_id_in_source():
     pattern = "thirdspace-54d09"
     roots = _app_sources()

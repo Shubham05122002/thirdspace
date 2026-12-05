@@ -9,7 +9,7 @@ from google.auth import exceptions as google_exceptions
 from google.auth.transport import requests as google_requests
 from google.oauth2 import id_token
 
-PROJECT_ID = os.getenv("FIREBASE_PROJECT_ID", "thirdspace-54d09")
+PROJECT_ID = os.getenv("FIREBASE_PROJECT_ID")
 ISSUER = f"https://securetoken.google.com/{PROJECT_ID}"
 CERT_TIMEOUT_S = 10
 

@@ -29,7 +29,7 @@ const rel = (file) => path.relative(ROOT, file).split(path.sep).join('/');
 
 describe('source hygiene', () => {
   // item 2
-  it.fails('has no console.log left in app source', () => {
+  it('has no console.log left in app source', () => {
     const offenders = appSourceFiles()
       .filter((file) => /\bconsole\.log\s*\(/.test(read(file)))
       .map(rel);

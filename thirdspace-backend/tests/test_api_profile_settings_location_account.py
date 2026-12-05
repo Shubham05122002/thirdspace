@@ -296,13 +296,7 @@ def test_account_deletion_removes_user_owned_and_relationship_data(
     assert reports_collection.count_documents({"targetUserId": "me"}) == 1
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "Known cleanup gap on dev: services/account_service.py does not delete "
-        "notifications where userId is the deleted account. Add notifications_collection.delete_many."
-    ),
-)
+
 def test_account_deletion_also_removes_the_deleted_users_notifications(act_as, make_user):
     make_user("me")
     notifications_collection.insert_one(
@@ -319,3 +313,21 @@ def test_account_deletion_also_removes_the_deleted_users_notifications(act_as, m
 
     assert act_as("me").delete("/me/account").status_code == 200
     assert notifications_collection.count_documents({"userId": "me"}) == 0
+
+def test_account_deletion_also_removes_notifications_the_user_caused(act_as, make_user):
+    make_user("me")
+    make_user("peer")
+    notifications_collection.insert_one(
+        {
+            "userId": "peer",
+            "type": "follow",
+            "actorId": "me",
+            "key": "",
+            "data": {},
+            "createdAt": datetime.now(timezone.utc),
+            "readAt": None,
+        }
+    )
+
+    assert act_as("me").delete("/me/account").status_code == 200
+    assert notifications_collection.count_documents({"actorId": "me"}) == 0
