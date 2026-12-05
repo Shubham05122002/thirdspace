@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 from pymongo.errors import DuplicateKeyError
 
 from db import follows_collection, users_collection
+from services.block_service import blocked_between
 from services.user_service import name_of
 
 MAX_PAGE = 50
@@ -50,6 +51,8 @@ def list_connections(user_id: str, direction: str, viewer_id: str, limit: int = 
 
     rows = list(follows_collection.find(match).sort("createdAt", -1).skip(skip).limit(limit))
     ids = [row[other_key] for row in rows]
+    hidden = blocked_between(viewer_id, ids)   # people who blocked the viewer, or the viewer blocked
+    ids = [uid for uid in ids if uid not in hidden]
     if not ids:
         return []
 

@@ -21,3 +21,6 @@ Thumbs.db
 thirdspace_frontend/
 thirdspace-backend/functions/
 .firebase/
+
+#Patches
+blocking-fixes.patch

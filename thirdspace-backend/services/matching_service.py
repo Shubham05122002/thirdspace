@@ -1,6 +1,7 @@
 import numpy as np
 
-from db import chat_links_collection, follows_collection, users_collection
+from db import follows_collection, users_collection
+from services.block_service import blocked_between
 from services.location_service import find_nearby_candidates, distance_label
 from services.similarity_service import cosine_similarity, ensure_vector
 from services.user_service import name_of
@@ -100,13 +101,7 @@ def recommend(user_id: str, radius_m: int, limit: int = MAX_RESULTS, with_signal
             {"followerId": user_id, "followeeId": {"$in": candidate_ids}}, {"followeeId": 1}
         )
     }
-    blocked = {
-        row["senderId"]
-        for row in chat_links_collection.find(
-            {"recipientId": user_id, "senderId": {"$in": candidate_ids}, "status": "blocked"},
-            {"senderId": 1},
-        )
-    }
+    blocked = blocked_between(user_id, candidate_ids)   # both directions
 
     scored = []
     for cand in candidates:

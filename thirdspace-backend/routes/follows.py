@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 
 from db import users_collection
 from services.auth_service import current_user_id
+from services.block_service import blocked_between
 from services.chat_service import is_blocked_by
 from services.follow_service import (
     MAX_PAGE,
@@ -25,7 +26,9 @@ def get_public_profile(user_id: str, me: str = Depends(current_user_id)):
     profile = users_collection.find_one(
         {"userId": user_id}, {"_id": 0, "username": 1, "bio": 1, "interests": 1}
     )
-    if not profile:
+    # Someone who blocked you looks like they do not exist. (The blocker may still open the
+    # profile of the person they blocked, so they can see "isBlocked" and unblock.)
+    if not profile or is_blocked_by(user_id, me):
         raise HTTPException(status_code=404, detail="User not found")
 
     return {
@@ -47,7 +50,7 @@ def follow_user(user_id: str, me: str = Depends(current_user_id)):
         raise HTTPException(status_code=400, detail="You cannot follow yourself")
     if not user_exists(me):
         raise HTTPException(status_code=403, detail="Complete onboarding first")
-    if not user_exists(user_id):
+    if not user_exists(user_id) or blocked_between(me, [user_id]):
         raise HTTPException(status_code=404, detail="User not found")
 
     follow(me, user_id)
@@ -67,6 +70,8 @@ def get_followers(
     skip: int = Query(0, ge=0),
     me: str = Depends(current_user_id),
 ):
+    if is_blocked_by(user_id, me):
+        raise HTTPException(status_code=404, detail="User not found")
     return {"users": list_connections(user_id, "followers", me, limit, skip)}
 
 
@@ -77,4 +82,6 @@ def get_following(
     skip: int = Query(0, ge=0),
     me: str = Depends(current_user_id),
 ):
+    if is_blocked_by(user_id, me):
+        raise HTTPException(status_code=404, detail="User not found")
     return {"users": list_connections(user_id, "following", me, limit, skip)}

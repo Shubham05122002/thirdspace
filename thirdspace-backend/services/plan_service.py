@@ -4,7 +4,8 @@ from datetime import datetime, timedelta, timezone
 from bson import ObjectId
 from bson.errors import InvalidId
 
-from db import chat_links_collection, plans_collection, users_collection
+from db import plans_collection, users_collection
+from services.block_service import blocked_between  # noqa: F401  (group_service imports it from here)
 from services.hide_service import hidden_ids
 from services.location_service import distance_label, find_nearby_distances
 from services.tags_service import normalize_tags
@@ -118,25 +119,6 @@ def my_interest_tags(me: str) -> set:
     tags = list(profile.get("interests", [])) + list(profile.get("bioTags", []))
     tags += [h["tag"] for h in profile.get("hobbyMap", [])]
     return set(normalize_tags(tags))
-
-
-def blocked_between(me: str, others: list) -> set:
-    """People I blocked, plus people who blocked me. Used to hide plans in both directions."""
-    i_blocked = {
-        row["senderId"]
-        for row in chat_links_collection.find(
-            {"recipientId": me, "senderId": {"$in": others}, "status": "blocked"},
-            {"senderId": 1},
-        )
-    }
-    blocked_me = {
-        row["recipientId"]
-        for row in chat_links_collection.find(
-            {"recipientId": {"$in": others}, "senderId": me, "status": "blocked"},
-            {"recipientId": 1},
-        )
-    }
-    return i_blocked | blocked_me
 
 
 def list_plans(

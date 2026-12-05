@@ -51,6 +51,8 @@ def ack_messages(body: AckMessages, me: str = Depends(current_user_id)):
 
 @router.put("/accept/{sender_id}")
 def accept_request(sender_id: str, me: str = Depends(current_user_id)):
+    if not user_exists(sender_id):
+        raise HTTPException(status_code=404, detail="User not found")
     accept(me, sender_id)
     return {"status": "accepted"}
 
@@ -59,6 +61,8 @@ def accept_request(sender_id: str, me: str = Depends(current_user_id)):
 def block_user(user_id: str, me: str = Depends(current_user_id)):
     if user_id == me:
         raise HTTPException(status_code=400, detail="You cannot block yourself")
+    if not user_exists(user_id):
+        raise HTTPException(status_code=404, detail="User not found")
     block(me, user_id)
     return {"status": "blocked"}
 

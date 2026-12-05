@@ -34,7 +34,6 @@ def blocked_pair(act_as, make_user):
 
 # --------------------------------------------------------------------------- following
 
-@pending("H1: a blocked person must not be able to follow the blocker again")
 def test_blocked_person_cannot_follow_the_blocker(act_as, blocked_pair):
     from db import follows_collection
 
@@ -43,7 +42,6 @@ def test_blocked_person_cannot_follow_the_blocker(act_as, blocked_pair):
     assert follows_collection.count_documents({"followerId": "bob", "followeeId": "alice"}) == 0
 
 
-@pending("H1: the blocker must unblock before following the person again")
 def test_blocker_cannot_follow_the_blocked_person(act_as, blocked_pair):
     from db import follows_collection
 
@@ -64,7 +62,6 @@ def test_blocking_removes_follows_in_both_directions(act_as, make_user, mutual):
 
 # --------------------------------------------------------------------------- profiles and lists
 
-@pending("H1: a blocked person must not see the blocker's profile")
 def test_blocked_person_cannot_open_the_blockers_profile(act_as, blocked_pair):
     assert act_as("bob").get("/users/alice/public").status_code == 404
 
@@ -75,13 +72,11 @@ def test_blocker_can_still_open_the_blocked_persons_profile(act_as, blocked_pair
     assert response.json()["isBlocked"] is True
 
 
-@pending("H1: a blocked person must not see the blocker's follower lists")
 @pytest.mark.parametrize("path", ["/users/alice/followers", "/users/alice/following"])
 def test_blocked_person_cannot_list_the_blockers_connections(act_as, blocked_pair, path):
     assert act_as("bob").get(path).status_code == 404
 
 
-@pending("H1: lists must not show people who blocked you or whom you blocked")
 def test_follower_lists_hide_blocked_people_in_both_directions(act_as, make_user, follow):
     for uid in ("alice", "bob", "carol"):
         make_user(uid)
@@ -97,7 +92,6 @@ def test_follower_lists_hide_blocked_people_in_both_directions(act_as, make_user
 
 # --------------------------------------------------------------------------- feeds
 
-@pending("H1: the global feed must hide blocked people in both directions")
 def test_blocked_people_do_not_see_each_others_posts(act_as, make_user, make_post):
     make_user("alice")
     make_user("bob")
@@ -109,7 +103,6 @@ def test_blocked_people_do_not_see_each_others_posts(act_as, make_user, make_pos
     assert "bob-post-marker" not in act_as("alice").get("/posts?scope=everyone").text
 
 
-@pending("H1: the nearby feed must also hide people who blocked you, not just people you blocked")
 def test_blocked_people_do_not_see_each_others_posts_nearby(act_as, make_user, make_post, geo):
     make_user("alice", located=True)
     make_user("bob", located=True)
@@ -122,7 +115,6 @@ def test_blocked_people_do_not_see_each_others_posts_nearby(act_as, make_user, m
     assert "alice-post-marker" not in act_as("bob").get("/posts?scope=nearby").text
 
 
-@pending("H1: people who blocked you must not show up in your recommendations")
 def test_people_who_blocked_you_are_not_recommended_to_you(act_as, make_user, geo):
     make_user("alice", located=True, vector=True)
     make_user("bob", located=True, vector=True)
@@ -215,7 +207,6 @@ def test_blocked_people_cannot_be_invited_to_groups(act_as, make_user, make_plan
 
 # --------------------------------------------------------------------------- junk rows
 
-@pending("H1: blocking someone who does not exist must not write anything")
 def test_blocking_a_user_that_does_not_exist_creates_nothing(act_as, make_user):
     from db import chat_links_collection
 
@@ -225,7 +216,6 @@ def test_blocking_a_user_that_does_not_exist_creates_nothing(act_as, make_user):
     assert chat_links_collection.count_documents({"senderId": "ghost-user-id"}) == 0
 
 
-@pending("H1: accepting a user that does not exist must not write anything")
 def test_accepting_a_user_that_does_not_exist_creates_nothing(act_as, make_user):
     from db import chat_links_collection
 

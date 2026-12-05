@@ -4,7 +4,8 @@ from bson import ObjectId
 from bson.errors import InvalidId
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
 
-from db import chat_links_collection, follows_collection, posts_collection, users_collection
+from db import follows_collection, posts_collection, users_collection
+from services.block_service import all_blocked_ids
 from models.schemas import PostCreate
 from services.auth_service import current_user_id
 from services.gemini_service import extract_hobbies
@@ -91,6 +92,7 @@ def get_posts(
     me: str = Depends(current_user_id),
 ):
     query = {}
+    blocked = all_blocked_ids(me)   # both directions, for every feed
 
     if scope == "following":
         followed_ids = [
@@ -99,22 +101,20 @@ def get_posts(
                 MAX_FOLLOWING_IN_FEED
             )
         ]
-        query = {"userId": {"$in": followed_ids + [me]}}  # include your own posts
+        visible = [uid for uid in followed_ids if uid not in blocked]
+        query = {"userId": {"$in": visible + [me]}}  # include your own posts
 
     elif scope == "nearby":
         nearby_ids = find_nearby_user_ids(me, radius)
         if nearby_ids is None:
             raise HTTPException(status_code=400, detail="Share your location first")
 
-        blocked = {
-            row["senderId"]
-            for row in chat_links_collection.find(
-                {"recipientId": me, "senderId": {"$in": nearby_ids}, "status": "blocked"},
-                {"senderId": 1},
-            )
-        }
         visible = [uid for uid in nearby_ids if uid not in blocked]
         query = {"userId": {"$in": visible + [me]}}
+
+    else:  # everyone
+        if blocked:
+            query = {"userId": {"$nin": list(blocked)}}
 
     if cursor:
         created, oid = _decode_cursor(cursor)
